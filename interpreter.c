@@ -159,7 +159,7 @@ void simulate(uint16_t* Mem, uint16_t* Regs) {
 
 //-------- Syscalls ------------
 
-#if 0
+#if 1
 // variant for CompSys simulator compiled with CompSys cross-compiler
 
 #include "lib.h"
