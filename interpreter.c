@@ -152,19 +152,39 @@ void emit (uint32_t insn) {
 
 //Jit compile function (caller bare den anden simulater)
 uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
+
   uint16_t IR = Mem[PC];
-  uint16_t upcode = IR >> 12; //vi shigter 12 bit til højre for at få opkoden (de første 4 bit)
+  uint16_t d = 0xF & (IR >> 8); //vi shifter 8 bit til højre, compare 0xF med upcoden og dermed får vi hvad D er
   uint16_t a = 0xF & (IR >> 4);//vi shifter 4 bit til højre, compare 0xF med upcoden og dermed får vi hvad A er 
   uint16_t b = 0xF & IR; //vi sammenligner 0xF med IR og dermed får vi hvad B er
-  uint16_t d = 0xF & (IR >> 8); //vi shifter 8 bit til højre, compare 0xF med upcoden og dermed får vi hvad D er
-  
+  uint16_t c = d;
+  uint16_t NextPC = PC + 1;
+  switch (IR >> 12) {
+      case 0:
+      case 1:
+      case 0xA: syscall();
+      case 0xB: case 0xC: break; case 0xD: break; // nop
+      case 0xE: 
+        NextPC = PC+2;
+        if (eval_condition(c, Regs[a], Regs[b])) {
+          uint16_t IR2 = Mem[PC+1];
+          NextPC = IR2;
+        }
+        break;
+      case 0xF: {
+        uint16_t IR2 = Mem[PC+1]; NextPC = PC+2;
+        switch (b) {
+          case 0:
+          case 1:
+          case 0xA: if (d) Regs[d] = NextPC; NextPC = Regs[a] + IR2; break;
+        }
+      }
+    }
+    Regs[0] = 0; // r0 is always zero!
+    return NextPC;
 
+  }
 
-//vi skal opkode de instruktioner der er i Mem[PC] og lave en funktion der kan udføre dem.
-return simulate_insn(PC, Mem, Regs);
-}
-
-// Simulator main loop
 
 int initialization_limit = 0;
 void simulate(uint16_t* Mem, uint16_t* Regs) {
@@ -181,7 +201,7 @@ void simulate(uint16_t* Mem, uint16_t* Regs) {
 
 //-------- Syscalls ------------
 
-#if 0
+#ifdef RISCV
 // variant for CompSys simulator compiled with CompSys cross-compiler
 
 #include "lib.h"

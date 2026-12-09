@@ -53,7 +53,7 @@ $(ELF): interpreter.c lib.c lib.h $(INC) | $(BUILD)
 	{ echo '#define RISCV 1'; \
 	  $(if $(INC),echo '#define PROGRAM "$(INC)"';) \
 	  echo '#line 1 "interpreter.c"'; cat interpreter.c; } > $(BUILD)/$(NAME)_riscv.c
-	$(PYTHON) gcc.py $(OPT) $(BUILD)/$(NAME)_riscv.c lib.c -o $@
+	riscv-none-elf-gcc -march=rv32im -mabi=ilp32 -fno-tree-loop-distribute-patterns -static -nostartfiles -nostdlib -I. $(OPT) $(BUILD)/$(NAME)_riscv.c lib.c -o $@
 
 run-native: $(NATIVE)
 	-./$(NATIVE)   # "-": Exit() returns -1, which is normal
