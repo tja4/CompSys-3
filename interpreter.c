@@ -150,38 +150,52 @@ void emit (uint32_t insn) {
   code_buffer[code_buffer_index++] = insn;
 }
 
+// immediate instructions: lhu, addi, jalr (ret)
+uint32_t encode_I(int imm, int rs1, int funct3, int rd, int opcode) {
+  return ((imm & 0xFFF) << 20) | (rs1 << 15) | (funct3 << 12) | (rd << 7) | opcode;
+}
+
+// register instructions: add, sub, and, or, xor, sll, sra, srl
+uint32_t encode_R(int funct7, int rs2, int rs1, int funct3, int rd, int opcode) {
+  return (funct7 << 25) | (rs2 << 20) | (rs1 << 15) | (funct3 << 12) | (rd << 7) | opcode;
+}
+
+// store instructions: sh
+uint32_t encode_S(int imm, int rs2, int rs1, int funct3, int opcode) {
+  return (((imm >> 5) & 0x7F) << 25) | (rs2 << 20) | (rs1 << 15)
+       | (funct3 << 12) | ((imm & 0x1F) << 7) | opcode;
+}
+
+// vores definationer
+#define ZERO 0
+#define RA   1
+#define T0   5
+#define T1   6
+#define A0  10
+#define A1  11
+#define A2  12
+
 //Jit compile function (caller bare den anden simulater)
 uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
 
-  uint16_t IR = Mem[PC];
+  uint16_t IR = Mem[PC];  
   uint16_t d = 0xF & (IR >> 8); //vi shifter 8 bit til højre, compare 0xF med upcoden og dermed får vi hvad D er
   uint16_t a = 0xF & (IR >> 4);//vi shifter 4 bit til højre, compare 0xF med upcoden og dermed får vi hvad A er 
   uint16_t b = 0xF & IR; //vi sammenligner 0xF med IR og dermed får vi hvad B er
   uint16_t c = d;
-  uint16_t NextPC = PC + 1;
+
+  uint32_t* start = &code_buffer[code_buffer_index];
+
+
   switch (IR >> 12) {
-      case 0:
-      case 1:
-      case 0xA: syscall();
-      case 0xB: case 0xC: break; case 0xD: break; // nop
-      case 0xE: 
-        NextPC = PC+2;
-        if (eval_condition(c, Regs[a], Regs[b])) {
-          uint16_t IR2 = Mem[PC+1];
-          NextPC = IR2;
-        }
-        break;
-      case 0xF: {
-        uint16_t IR2 = Mem[PC+1]; NextPC = PC+2;
-        switch (b) {
-          case 0:
-          case 1:
-          case 0xA: if (d) Regs[d] = NextPC; NextPC = Regs[a] + IR2; break;
-        }
-      }
-    }
-    Regs[0] = 0; // r0 is always zero!
-    return NextPC;
+
+    default:  // not translated: the interpreter takes this address from now on
+      simulators[PC] = &simulate_insn;
+      return simulate_insn(PC, Mem, Regs);
+  }
+
+  simulators[PC] = (sim_func)start;
+  return simulators[PC](PC, Mem, Regs);
 
   }
 
