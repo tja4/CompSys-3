@@ -175,14 +175,14 @@ uint32_t encode_S(int imm, int rs2, int rs1, int funct3, int opcode) {
 #define A1  11
 #define A2  12
 
-//Jit compile function (caller bare den anden simulater)
+//Jit compile function
 uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
 
-  uint16_t IR = Mem[PC];  
+  uint16_t IR = Mem[PC];  // IR stands for instruction register. its the instruction were about to run
   uint16_t d = 0xF & (IR >> 8); //vi shifter 8 bit til højre, compare 0xF med upcoden og dermed får vi hvad D er
   uint16_t a = 0xF & (IR >> 4);//vi shifter 4 bit til højre, compare 0xF med upcoden og dermed får vi hvad A er 
   uint16_t b = 0xF & IR; //vi sammenligner 0xF med IR og dermed får vi hvad B er
-  uint16_t c = d;
+  uint16_t c = d; // not sure if we need this
 
   uint32_t* start = &code_buffer[code_buffer_index];
 
@@ -192,6 +192,16 @@ uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
     default:  // not translated: the interpreter takes this address from now on
       simulators[PC] = &simulate_insn;
       return simulate_insn(PC, Mem, Regs);
+
+    case 0:   // add d,a,b
+      emit(encode_I(2*a, A2, 5, T0, 0x03)); // lhu t0, 2a(a2)
+      emit(encode_I(2*b, A2, 5, T1, 0x03)); // lhu t1, 2b(a2)
+      emit(encode_R(0, T1, T0, 0, T0, 0x33)); // add t0, t0, t1
+      if (d != 0)
+        emit(encode_S(2*d, T0, A2, 1, 0x23)); // sh   t0, 2d(a2)
+      emit(encode_I(1, A0, 0, A0, 0x13)); // addi a0, a0, 1
+      emit(encode_I(0, RA, 0, ZERO, 0x67)); // ret
+      break;
   }
 
   simulators[PC] = (sim_func)start;
