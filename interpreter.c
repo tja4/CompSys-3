@@ -246,7 +246,25 @@ uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
     case 5: // sl
       emit(encode_I(2*a, A2, 5, T0, 0x03));
       emit(encode_I(2*b, A2, 5, T1, 0x03));
-      emit(encode_R(0, T1, T0, 4, T0, 0x33));
+      emit(encode_R(0, T1, T0, 1, T0, 0x33));
+      if (d != 0)
+        emit(encode_S(2*d, T0, A2, 1, 0x23));
+      emit(encode_I(1, A0, 0, A0, 0x13));
+      emit(encode_I(0, RA, 0, ZERO, 0x67));
+      break;
+    case 6: // sra
+      emit(encode_I(2*a, A2, 5, T0, 0x03));
+      emit(encode_I(2*b, A2, 5, T1, 0x03));
+      emit(encode_R(32, T1, T0, 5, T0, 0x33));
+      if (d != 0)
+        emit(encode_S(2*d, T0, A2, 1, 0x23));
+      emit(encode_I(1, A0, 0, A0, 0x13));
+      emit(encode_I(0, RA, 0, ZERO, 0x67));
+      break;
+    case 7: // sr
+      emit(encode_I(2*a, A2, 5, T0, 0x03));
+      emit(encode_I(2*b, A2, 5, T1, 0x03));
+      emit(encode_R(0, T1, T0, 5, T0, 0x33));
       if (d != 0)
         emit(encode_S(2*d, T0, A2, 1, 0x23));
       emit(encode_I(1, A0, 0, A0, 0x13));
