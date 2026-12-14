@@ -166,6 +166,13 @@ uint32_t encode_S(int imm, int rs2, int rs1, int funct3, int opcode) {
        | (funct3 << 12) | ((imm & 0x1F) << 7) | opcode;
 }
 
+// b type: jcc
+uint32_t encode_B(int imm, int rs2, int rs1, int funct3, int opcode) {
+  return (((imm >> 12) & 1) << 31) | (((imm >> 5) & 0x3F) << 25)
+       | (rs2 << 20) | (rs1 << 15) | (funct3 << 12)
+       | (((imm >> 1) & 0xF) << 8) | (((imm >> 11) & 1) << 7) | opcode;
+}
+
 // vores definationer
 #define ZERO 0
 #define RA   1
@@ -288,6 +295,11 @@ uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
       emit(encode_I(1, A0, 0, A0, 0x13));
       emit(encode_I(0, RA, 0, ZERO, 0x67));
       break;
+    case 0xA: // sys
+      syscall();
+      break;
+    case 0xB: case 0xC: break; case 0xD: break; // nop
+    case 0xE: // jcc
 
 
     
