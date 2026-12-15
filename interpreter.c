@@ -290,7 +290,7 @@ uint16_t jit_compile(uint16_t PC, uint16_t* Mem, uint16_t* Regs) {
       emit_ret_next(1);
       break;
     case 8: // ld
-      emit(encode_I(2*b, A2, 5, T1, 0x03));
+      emit(encode_I(2*a, A2, 5, T0, 0x03));
       emit(encode_I(2*b, A2, 5, T1, 0x03));
       emit(encode_R(0, T1, T0, 0, T0, 0x33));
       emit_load(d);

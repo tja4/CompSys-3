@@ -1,2 +1,2 @@
 
-Simulated 14405024 instructions in 125653 host ticks (114.641306 MIPS)
+Simulated 3344330 instructions in 28604 host ticks (116.918263 MIPS)
