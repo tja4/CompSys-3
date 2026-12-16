@@ -18,7 +18,7 @@ fib:
         st   r2,(r15+2)
         ld   r2,(r15+1)
         sub  r2,r2,2
-        jmp  r1,r0,f
+        jmp  r1,r0,fib
         ld   r3,(r15+2)
         add  r2,r2,r3
         ld   r1,(r15+0)
