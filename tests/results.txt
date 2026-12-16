@@ -1,0 +1,15 @@
+test             result  insns without JIT  insns with JIT  speedup
+arith_imm        ok                  10464           14649    0.71x
+arith_reg        ok                   9206           13367    0.69x
+fib              ok               14853821         3344330    4.44x
+jcc              FAIL                 9293           15829    0.59x
+    line 5: expected '1', JIT printed '0'
+    line 6: expected '0', JIT printed '1'
+    line 7: expected '1', JIT printed '0'
+    line 8: expected '0', JIT printed '1'
+jmp              ok                   3553            6870    0.52x
+loadstore        ok                   4896            8495    0.58x
+loop             ok                 201302           47471    4.24x
+r0               ok                   2634            5161    0.51x
+
+7 passed, 1 failed
